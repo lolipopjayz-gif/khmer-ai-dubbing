@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      DATA_DIR: /app/data
+      MAX_VIDEO_MINUTES: 120
+      MAX_UPLOAD_GB: 8
+      WHISPER_MODEL: small
+    volumes: ["./data:/app/data"]
+    depends_on: [redis]
+  worker:
+    build: .
+    command: celery -A app.worker.celery_app worker --loglevel=INFO --concurrency=1
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      DATA_DIR: /app/data
+      MAX_VIDEO_MINUTES: 120
+      WHISPER_MODEL: small
+    volumes: ["./data:/app/data"]
+    depends_on: [redis]
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
